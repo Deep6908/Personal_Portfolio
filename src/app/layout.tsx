@@ -9,6 +9,11 @@ const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jet
 export const metadata: Metadata = {
   title: "Deeptangshu Paul | Software Engineer",
   description: "Portfolio of Deeptangshu Paul - CS @ NIT Durgapur, SWE Intern @ MAQ Software.",
+  icons: {
+    icon: "/favicon.png",
+    shortcut: "/favicon.png",
+    apple: "/favicon.png",
+  },
 };
 
 export default function RootLayout({
