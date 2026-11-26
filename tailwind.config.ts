@@ -9,25 +9,18 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#0A0A0F",
-        surface: "#111118",
-        cyan: {
-          DEFAULT: "#00D4FF",
-          glow: "rgba(0, 212, 255, 0.5)"
-        },
-        violet: {
-          DEFAULT: "#7C3AED",
-          glow: "rgba(124, 58, 237, 0.5)"
-        },
+        background: "var(--canvas)",
+        surface: "var(--panel)",
+        accent: "var(--accent)",
         text: {
-          DEFAULT: "#E2E8F0",
-          muted: "#94A3B8"
+          DEFAULT: "var(--ink)",
+          muted: "var(--ink-muted)"
         }
       },
       fontFamily: {
-        heading: ["var(--font-space-grotesk)", "sans-serif"],
-        sans: ["var(--font-inter)", "sans-serif"],
-        mono: ["var(--font-jetbrains-mono)", "monospace"],
+        heading: ["var(--font-manrope)", "sans-serif"],
+        sans: ["var(--font-manrope)", "sans-serif"],
+        mono: ["ui-monospace", "SFMono-Regular", "Consolas", "monospace"],
       },
     },
   },

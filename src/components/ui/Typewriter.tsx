@@ -59,7 +59,7 @@ export function Typewriter({
       <motion.span
         animate={{ opacity: [1, 0] }}
         transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
-        className="inline-block w-[3px] h-[1em] bg-cyan ml-1 align-middle"
+        className="inline-block w-[3px] h-[1em] bg-accent ml-1 align-middle"
       />
     </span>
   );

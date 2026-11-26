@@ -4,7 +4,9 @@
 
 @layer base {
   body {
-    @apply bg-background text-text font-sans antialiased selection:bg-cyan selection:text-background;
+    @apply font-sans antialiased;
+    background: var(--canvas, #101010);
+    color: var(--ink, #f1f1ed);
   }
 }
 
@@ -13,30 +15,40 @@
     text-wrap: balance;
   }
   
-  .glass-card {
-    @apply bg-surface/50 backdrop-blur-md border border-white/5;
-  }
-  
-  .bg-noise {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
-  }
 }
+
+::selection { background: var(--accent, #e7b66b); color: var(--canvas, #101010); }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: var(--anchor-offset, 6rem);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent, #e7b66b);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 ::-webkit-scrollbar {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0A0A0F;
+  background: var(--canvas, #101010);
 }
 ::-webkit-scrollbar-thumb {
-  background: #111118;
+  background: #343431;
   border-radius: 4px;
   border: 1px solid rgba(255,255,255,0.05);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #00D4FF;
+  background: var(--accent, #e7b66b);
 }
