@@ -5,11 +5,28 @@ export function Achievements() {
   return (
     <section id="recognition" className="page-section" aria-labelledby="recognition-heading" tabIndex={-1}>
       <div className="site-shell">
-        <SectionHeading id="recognition-heading" title="Recognition & community" label="Beyond the projects" />
-        <div className="recognition-grid">
-          <div><p className="eyebrow">Awards</p><h3>Smart India Hackathon</h3><p className="recognition-period">Finalist · 2023</p><p>National hackathon recognition.</p></div>
-          <div><p className="eyebrow">Leadership</p><h3>SPIC MACAY, NIT Durgapur</h3><p className="recognition-period">Operations &amp; PR Head · 2024–2026</p><p>Campus events and public relations.</p></div>
-          <div><p className="eyebrow">Coding practice</p><h3>Problem solving</h3><p>Practice across LeetCode, GeeksforGeeks, and Codeforces.</p><a className="text-link" href={profile.leetcode}>View LeetCode profile</a></div>
+        <SectionHeading id="recognition-heading" title="What I’m into" label="Beyond the projects" />
+        <div className="interests-grid">
+          <article className="interest-card groovy-card" aria-labelledby="groovy-brand-heading">
+            <header className="groovy-print">
+              <p>Co-founder · Custom merchandise</p>
+              <h3 id="groovy-brand-heading">Groovy <span>Bugz</span></h3>
+            </header>
+            <div className="groovy-copy">
+              <p>I co-founded Groovy Bugz, a custom merch brand. We make stuff inspired by music and bands, vintage and old-school designs, movies, and anime.</p>
+              <p>The lineup includes tote bags, posters, metal chains, engraved wooden chains, keychains, pouches, and badges.</p>
+              <a className="text-link" href="https://www.instagram.com/groovy.bugz/">Find Groovy Bugz on Instagram</a>
+            </div>
+          </article>
+          <article className="interest-card metal-card" aria-labelledby="metal-heading">
+            <div className="metal-print" aria-hidden="true" />
+            <h3 id="metal-heading">Metal, turned up.</h3>
+            <p>I’m a big metal fan. Heavy riffs and loud drums are my idea of a good time.</p>
+          </article>
+        </div>
+        <div className="interests-notes">
+          <p>I also led operations and PR for <strong>SPIC MACAY at NIT Durgapur</strong> from 2024 to 2026.</p>
+          <a className="text-link" href={profile.leetcode}>Find me on LeetCode</a>
         </div>
       </div>
     </section>

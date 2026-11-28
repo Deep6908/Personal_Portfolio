@@ -2,6 +2,8 @@ import { profile } from "@/content/portfolio";
 import { SectionHeading } from "../ui/SectionHeading";
 
 export function Contact() {
+  const composeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}`;
+
   return (
     <section id="contact" className="page-section contact-section" aria-labelledby="contact-heading" tabIndex={-1}>
       <div className="site-shell">
@@ -10,7 +12,7 @@ export function Contact() {
           <div className="contact-actions">
             <div className="contact-email-row">
               <p className="contact-email">{profile.email}</p>
-              <a className="action-link action-primary" href={`mailto:${profile.email}`}>Send email</a>
+              <a className="action-link action-primary" href={composeUrl} target="_blank" rel="noopener noreferrer">Send via Gmail</a>
             </div>
             <div className="contact-links">
               <a className="text-link" href={profile.github}>GitHub</a>

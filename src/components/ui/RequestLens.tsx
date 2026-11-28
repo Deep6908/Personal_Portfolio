@@ -6,6 +6,7 @@ import { scenarios } from "./request-scenarios";
 import "./request-lens.css";
 
 const stageDuration = 850;
+const resultDuration = 2000;
 const nodes = [
   { x: 12.5, y: 34 },
   { x: 37, y: 61 },
@@ -33,11 +34,12 @@ const statusLabels: Record<Playback["status"], string> = {
   failed: "Issue detected",
 };
 
-function PipelineDiagram({ scenario, playback, alternate, onInspect }: {
+function PipelineDiagram({ scenario, playback, alternate, onInspect, onFocus }: {
   scenario: Scenario;
   playback: Playback;
   alternate: boolean;
   onInspect: (index: number) => void;
+  onFocus: () => void;
 }) {
   const { status, step } = playback;
   const running = status === "running";
@@ -77,7 +79,7 @@ function PipelineDiagram({ scenario, playback, alternate, onInspect }: {
           </g>
         )}
       </svg>
-      <div className="lens-checkpoints" role="group" aria-label="Inspect a checkpoint">
+      <div className="lens-checkpoints" role="group" aria-label="Inspect a checkpoint" onFocus={onFocus}>
         {scenario.checkpoints.map(({ label, icon: Icon }, index) => (
           <button
             key={label}
@@ -102,82 +104,86 @@ function PipelineDiagram({ scenario, playback, alternate, onInspect }: {
 export function RequestLens() {
   const titleId = useId();
   const rootRef = useRef<HTMLElement>(null);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const introPlayed = useRef(false);
   const [selected, setSelected] = useState(0);
   const [alternate, setAlternate] = useState(false);
   const [playback, setPlayback] = useState<Playback>(ready);
   const [announcement, setAnnouncement] = useState("");
+  const [autoplay, setAutoplay] = useState(true);
+  const [inView, setInView] = useState(false);
+  const [pageVisible, setPageVisible] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const scenario = scenarios[selected];
   const { status, step } = playback;
   const running = status === "running";
   const canRun = status === "ready" || status === "inspecting";
   const RunIcon = running ? Square : canRun ? Play : RotateCcw;
+  const failure = alternate ? scenario.alternate : null;
+  const lastStep = failure?.stopsFlow ? failure.checkpoint : scenario.checkpoints.length - 1;
 
-  const clearTimers = useCallback(() => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-  }, []);
-
-  const interrupt = useCallback(() => {
-    clearTimers();
-    setPlayback(current => current.status === "running" ? { ...current, status: "paused" } : current);
-  }, [clearTimers]);
-
-  const run = useCallback((flow: Scenario, useAlternate: boolean) => {
-    introPlayed.current = true;
-    clearTimers();
-    const failure = useAlternate ? flow.alternate : null;
-    const lastStep = failure?.stopsFlow ? failure.checkpoint : flow.checkpoints.length - 1;
-    const finish = () => {
-      const outcome = failure ?? flow.success;
-      setPlayback({ step: lastStep, status: failure ? "failed" : "passed" });
+  const finish = useCallback((announce: boolean) => {
+    setPlayback({ step: lastStep, status: failure ? "failed" : "passed" });
+    if (announce) {
+      const outcome = failure ?? scenario.success;
       setAnnouncement(`${outcome.event}. ${outcome.description}`);
-    };
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      finish();
-      return;
     }
-
-    setPlayback({ step: 0, status: "running" });
-    setAnnouncement(`${flow.label} flow started.`);
-    for (let index = 1; index <= lastStep; index++) {
-      timers.current.push(setTimeout(() => setPlayback({ step: index, status: "running" }), index * stageDuration));
-    }
-    timers.current.push(setTimeout(finish, (lastStep + 1) * stageDuration));
-  }, [clearTimers]);
+  }, [failure, lastStep, scenario.success]);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onMotionChange = () => { if (motion.matches) interrupt(); };
-    const onVisibilityChange = () => { if (document.hidden) interrupt(); };
+    const onMotionChange = () => setReducedMotion(motion.matches);
+    const onVisibilityChange = () => setPageVisible(!document.hidden);
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || entry.intersectionRatio < .35 || document.hidden) return;
-      if (!introPlayed.current && !motion.matches) run(scenarios[0], false);
-      observer.disconnect();
-    }, { threshold: .35 });
+      setInView(entry.isIntersecting && entry.intersectionRatio >= .25);
+    }, { threshold: .25 });
 
+    onMotionChange();
+    onVisibilityChange();
     if (rootRef.current) observer.observe(rootRef.current);
     motion.addEventListener("change", onMotionChange);
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       observer.disconnect();
-      clearTimers();
       motion.removeEventListener("change", onMotionChange);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [clearTimers, interrupt, run]);
+  }, []);
+
+  useEffect(() => {
+    if (running) {
+      if (!pageVisible || (autoplay && !inView)) {
+        setPlayback(autoplay ? ready : { step, status: "paused" });
+        return;
+      }
+      const timer = setTimeout(() => {
+        if (step === lastStep || reducedMotion) finish(!autoplay);
+        else setPlayback({ step: step + 1, status: "running" });
+      }, reducedMotion ? 0 : stageDuration);
+      return () => clearTimeout(timer);
+    }
+
+    if (!autoplay || reducedMotion || !inView || !pageVisible) return;
+    const complete = status === "passed" || status === "failed";
+    const timer = setTimeout(() => {
+      if (complete) setSelected(index => (index + 1) % scenarios.length);
+      setAlternate(false);
+      setPlayback({ step: 0, status: "running" });
+    }, complete ? resultDuration : 250);
+    return () => clearTimeout(timer);
+  }, [autoplay, finish, inView, lastStep, pageVisible, reducedMotion, running, status, step]);
+
+  function pauseAutoplay() {
+    if (!autoplay) return;
+    setAutoplay(false);
+    if (running) setPlayback({ step, status: "paused" });
+  }
 
   function reset() {
-    introPlayed.current = true;
-    clearTimers();
     setPlayback(ready);
     setAnnouncement("");
   }
 
   function inspect(index: number) {
-    reset();
+    setAutoplay(false);
     setPlayback({ step: index, status: "inspecting" });
     const checkpoint = scenario.checkpoints[index];
     setAnnouncement(`${checkpoint.label}. ${checkpoint.description}`);
@@ -191,7 +197,18 @@ export function RequestLens() {
     <section ref={rootRef} className="request-lens" aria-labelledby={titleId} data-flow={scenario.id} data-status={status} style={{ "--lens-stage-duration": `${stageDuration}ms` } as CSSProperties}>
       <header className="lens-header">
         <h2 id={titleId}>Engineering playground</h2>
-        <span>Simulated flows</span>
+        <label className="lens-autoplay">
+          <input type="checkbox" checked={autoplay && !reducedMotion} disabled={reducedMotion} onChange={event => {
+            if (event.target.checked) {
+              setAutoplay(true);
+              setAlternate(false);
+              reset();
+            } else {
+              pauseAutoplay();
+            }
+          }} />
+          Autoplay demos
+        </label>
       </header>
 
       <div className="lens-scenarios" role="group" aria-label="Choose a project flow">
@@ -207,7 +224,7 @@ export function RequestLens() {
 
       <div className="lens-board">
         <div className="lens-input"><span>Input</span><code>{alternate ? scenario.alternate.input : scenario.input}</code></div>
-        <PipelineDiagram scenario={scenario} playback={playback} alternate={alternate} onInspect={inspect} />
+        <PipelineDiagram scenario={scenario} playback={playback} alternate={alternate} onInspect={inspect} onFocus={pauseAutoplay} />
       </div>
 
       <div className="lens-readout">
@@ -220,18 +237,22 @@ export function RequestLens() {
 
       <div className="lens-controls">
         <button className="lens-run" type="button" onClick={() => {
+          setAutoplay(false);
           if (running) {
-            interrupt();
+            setPlayback({ step, status: "paused" });
             setAnnouncement("Flow stopped.");
+          } else if (reducedMotion) {
+            finish(true);
           } else {
-            run(scenario, alternate);
+            setPlayback({ step: 0, status: "running" });
+            setAnnouncement(`${scenario.label} flow started.`);
           }
         }}><RunIcon size={15} aria-hidden="true" />{running ? "Stop flow" : canRun ? "Run flow" : "Replay flow"}</button>
         <label className="lens-alternate">
-          <input type="checkbox" checked={alternate} onChange={event => { reset(); setAlternate(event.target.checked); }} />
+          <input type="checkbox" checked={alternate} onFocus={pauseAutoplay} onChange={event => { setAutoplay(false); reset(); setAlternate(event.target.checked); }} />
           {scenario.alternate.label}
         </label>
-        <a className="lens-project" href={scenario.href}>View {scenario.project}</a>
+        <a className="lens-project" href={scenario.href} onFocus={pauseAutoplay}>View {scenario.project}</a>
       </div>
       <p className="sr-only" role="status" aria-atomic="true">{announcement}</p>
     </section>
