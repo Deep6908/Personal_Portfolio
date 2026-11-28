@@ -98,7 +98,7 @@ export function Navigation() {
           if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && event.relatedTarget !== toggleRef.current) setOpen(false);
         }}>
           {links.map(({ href, label }) => <a key={href} href={href} aria-current={active === href ? "location" : undefined} onClick={() => followSection(href)}>{label}</a>)}
-          <a className="resume-link" href={profile.resume}>View résumé<span aria-hidden="true" className="resume-corner" /></a>
+          <a className="resume-link" href={profile.resume}>View resume<span aria-hidden="true" className="resume-corner" /></a>
         </nav>
       </div>
     </header>

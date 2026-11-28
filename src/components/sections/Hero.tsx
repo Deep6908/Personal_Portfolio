@@ -17,7 +17,7 @@ export function Hero() {
               <p className="hero-intro">I work on digital transformation and data automation at {profile.currentEmployer}. My projects span backend systems, web applications, and applied AI.</p>
               <div className="hero-actions">
                 <a className="action-link action-primary" href="#projects">Explore the projects</a>
-                <a className="action-link action-secondary" href={profile.resume}>View résumé</a>
+                <a className="action-link action-secondary" href={profile.resume}>View resume</a>
               </div>
               <p className="hero-previous">Previously at <span>{profile.previousEmployer}</span></p>
             </div>

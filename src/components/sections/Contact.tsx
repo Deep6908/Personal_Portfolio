@@ -7,7 +7,17 @@ export function Contact() {
       <div className="site-shell">
         <div className="contact-layout">
           <div><SectionHeading id="contact-heading" title="Let’s talk engineering." label="Get in touch" /><p className="contact-availability">{profile.availability}</p><p className="contact-copy">For opportunities in backend development, data engineering, or applied AI, the best way to reach me is by email.</p></div>
-          <div className="contact-actions"><a className="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a><a className="action-link action-primary" href={`mailto:${profile.email}`}>Send an email</a><div className="contact-links"><a className="text-link" href={profile.github}>GitHub</a><a className="text-link" href={profile.linkedin}>LinkedIn</a><a className="text-link" href={profile.resume}>View résumé</a></div></div>
+          <div className="contact-actions">
+            <div className="contact-email-row">
+              <p className="contact-email">{profile.email}</p>
+              <a className="action-link action-primary" href={`mailto:${profile.email}`}>Send email</a>
+            </div>
+            <div className="contact-links">
+              <a className="text-link" href={profile.github}>GitHub</a>
+              <a className="text-link" href={profile.linkedin}>LinkedIn</a>
+              <a className="text-link" href={profile.resume}>View resume</a>
+            </div>
+          </div>
         </div>
         <footer className="site-footer"><span>Deeptangshu Paul</span><span>Software engineering / Data / Applied AI</span><span>© {new Date().getFullYear()}</span></footer>
       </div>
